@@ -1,5 +1,5 @@
 # METADATA
-# description: A later `with` overrides an earlier modifier in the same expression
+# description: A later `with` overrides an earlier modifier
 # related_resources:
 #   - description: documentation
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/with-override
@@ -16,9 +16,7 @@ report contains violation if {
 	some j, later in chain
 	i < j
 
-	target := earlier.target.value
-	next_target := later.target.value
-	_overrides(target, next_target, earlier.value.type)
+	_overrides(earlier.target.value, later.target.value, earlier.value.type)
 
 	violation := result.fail(rego.metadata.chain(), result.location(later))
 }

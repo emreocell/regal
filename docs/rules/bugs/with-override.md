@@ -1,6 +1,6 @@
 # with-override
 
-**Summary**: A later `with` overrides an earlier modifier in the same expression
+**Summary**: A later `with` overrides an earlier modifier
 
 **Category**: Bugs
 
@@ -17,22 +17,6 @@ test_repeated_target if {
 
     inobj.x == "baz"
 }
-
-test_scalar_parent if {
-    inobj := input
-        with input as "foo"
-        with input.x as "bar"
-
-    inobj == {"x": "bar"}
-}
-
-test_replace_parent if {
-    inobj := input
-        with input.x.y as "a"
-        with input.x as "b"
-
-    inobj.x == "b"
-}
 ```
 
 **Prefer**
@@ -44,26 +28,14 @@ test_repeated_target if {
 
     inobj.x == "baz"
 }
-
-test_scalar_parent if {
-    inobj := input with input as {"x": "bar"}
-
-    inobj == {"x": "bar"}
-}
-
-test_replace_parent if {
-    inobj := input with input.x as "b"
-
-    inobj.x == "b"
-}
 ```
 
 ## Rationale
 
 When two modifiers target the same path, only the last value takes effect.
-In the second example, setting `input.x` requires an object, so the string
-assigned to `input` is discarded. In the third example, replacing `input.x`
-discards the earlier assignment to `input.x.y`, regardless of its value.
+The same happens across parent and child paths. Replacing `input.x` discards an
+earlier assignment to `input.x.y`, regardless of its value. Setting `input.x`
+requires an object, so a string assigned to `input` before it is discarded.
 
 Regal flags the later modifier. When the parent comes first, Regal only reports
 an override if the parent value is a literal string, number, boolean, or `null`.
